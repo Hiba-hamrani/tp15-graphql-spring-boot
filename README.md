@@ -131,15 +131,39 @@ mvn test
 
 ## Captures d'écran
 
-| # | Capture |
-|---|---|
-| 1 | GraphiQL — `allComptes` ![](screenshots/01-allComptes.png) |
-| 2 | `compteById` avec variable `$id` ![](screenshots/02-compteById-variable.png) |
-| 3 | Erreur `Compte 42 not found` ![](screenshots/03-compteById-erreur.png) |
-| 4 | Mutation `saveCompte` ![](screenshots/04-saveCompte.png) |
-| 5 | `totalSolde` ![](screenshots/05-totalSolde.png) |
-| 6 | Mutation `addTransaction` (dépôt) ![](screenshots/06-addTransaction.png) |
-| 7 | `compteTransactions(id: 1)` ![](screenshots/07-compteTransactions.png) |
-| 8 | `transactionStats` ![](screenshots/08-transactionStats.png) |
-| 9 | Console H2 — tables `COMPTE` et `TRANSACTIONS` ![](screenshots/09-h2-console.png) |
-| 10 | Tests JUnit au vert dans IntelliJ ![](screenshots/10-tests.png) |
+### 0. Application démarrée (`spring-boot:run`) et GraphiQL ouvert
+Les deux comptes de départ sont insérés au démarrage (`insert into compte` ×2).
+![Application démarrée](screenshots/00-application-demarree.png)
+
+### 1. `allComptes` — liste des comptes
+![allComptes](screenshots/01-allComptes.png)
+
+### 2. `compteById` avec variable `$id` (`{ "id": 1 }`)
+![compteById avec variable](screenshots/02-compteById-variable.png)
+
+### 3. Compte inexistant — erreur `Compte 42 not found` (`NOT_FOUND`, avec `path` et `locations`)
+![Erreur compte introuvable](screenshots/03-compteById-erreur.png)
+
+### 4. Mutation `saveCompte` — la date `"2024/11/18"` est acceptée et renvoyée en `"2024-11-18"`
+![saveCompte](screenshots/04-saveCompte.png)
+
+### 5. `totalSolde` — 3 comptes, somme 6500, moyenne ≈ 2166.67
+![totalSolde](screenshots/05-totalSolde.png)
+
+### 6. Mutation `addTransaction` — dépôt de 500 : le solde du compte 1 passe de 1500 à 2000
+![addTransaction](screenshots/06-addTransaction.png)
+
+### 7. `compteTransactions(id: 1)`
+![compteTransactions](screenshots/07-compteTransactions.png)
+
+### 8. `transactionStats` — `sumRetraits` vaut 0 (et non une erreur) grâce à `coalesce`
+![transactionStats](screenshots/08-transactionStats.png)
+
+### 9. Console H2 — tables `COMPTE` et `TRANSACTIONS`, colonne `DATE_TRANSACTION`
+![Console H2](screenshots/09-h2-console.png)
+
+## Remarque
+
+Au démarrage, Spring GraphQL affiche `Unmapped fields: {SoldeStats=[count, sum, average], TransactionStats=[...]}`.
+Ce n'est pas une erreur : `totalSolde` et `transactionStats` renvoient une `Map`, que l'inspection du schéma
+ne peut pas vérifier à l'avance. Les champs sont bien résolus à l'exécution (captures 5 et 8, tests).
